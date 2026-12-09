@@ -2,7 +2,30 @@
 
 from functools import lru_cache
 import os
+from pathlib import Path
 from pydantic import BaseModel, Field
+
+
+def _load_dotenv_if_present(dotenv_path: Path | None = None) -> None:
+    """Load key=value pairs from .env without overriding existing process env vars."""
+    target = dotenv_path or (Path(__file__).resolve().parent.parent / ".env")
+    if not target.is_file():
+        return
+    try:
+        for raw_line in target.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = val
+    except OSError:
+        pass
+
+
+_load_dotenv_if_present()
 
 
 class Settings(BaseModel):
