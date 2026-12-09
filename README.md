@@ -94,6 +94,16 @@ uvicorn app.main:app --host 0.0.0.0 --port 8080
 
 Open `http://localhost:8080` and click **Load Demo Data** in the header to test the full autonomous workflow immediately.
 
+## Free Deployment on Render (No Credit Card Required)
+
+1. Push this repository (`main` branch) to GitHub.
+2. On [Render](https://dashboard.render.com), click **New +** -> **Blueprint** (or **Web Service**) and connect your GitHub repository.
+3. Render reads [`render.yaml`](render.yaml) automatically (`plan: free`, `runtime: docker`, `healthCheckPath: /healthz`).
+4. When prompted, paste your `GEMINI_API_KEY` environment variable (leave `GOOGLE_CLOUD_PROJECT` unset to use the built-in in-memory store for free).
+5. Deploy and open your live `https://<service>.onrender.com` URL.
+
+> **Note on Netlify vs. Render**: Netlify hosts static sites and JS/TS functions, not full Python FastAPI + Pillow Docker containers. Use **Render** for free Docker/Python hosting, or **Google Cloud Run** if submitting to a GCP Cloud Run requirement.
+
 ## Cloud Run Deployment
 
 ```bash

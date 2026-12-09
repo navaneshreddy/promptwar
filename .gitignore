@@ -17,7 +17,6 @@ htmlcov/
 .env.*
 !.env.example
 *.json
-!package.json
 
 # IDE & OS
 .vscode/
