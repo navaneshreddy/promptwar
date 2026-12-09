@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lost &amp; Found Detective | AI-Powered Recovery</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <div>
+          <h1>Lost &amp; Found Detective</h1>
+          <p class="subtitle">Autonomous Multimodal Matching, Ownership Verification &amp; Recovery</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="system-mode-pill" class="pill pill-neutral" aria-live="polite">Checking system...</span>
+        <button id="seed-demo-btn" type="button" class="btn btn-secondary">
+          Load Demo Data
+        </button>
+      </div>
+    </div>
+
+    <nav class="container nav-bar" aria-label="Primary workspace sections">
+      <div class="tablist" role="tablist" aria-label="Lost and Found Detective views">
+        <button
+          id="tab-dashboard"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-dashboard"
+          class="tab-btn active"
+        >
+          Dashboard &amp; Matches
+        </button>
+        <button
+          id="tab-lost"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-lost"
+          class="tab-btn"
+        >
+          Report Lost Item
+        </button>
+        <button
+          id="tab-found"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-found"
+          class="tab-btn"
+        >
+          Report Found Item
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container main-content" tabindex="-1">
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Dashboard Tab -->
+    <section id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" class="tab-panel">
+      <section class="workflow-banner card" aria-labelledby="workflow-heading">
+        <h2 id="workflow-heading">Autonomous Agentic Pipeline</h2>
+        <ol class="pipeline-steps">
+          <li><strong>1. Matcher Agent</strong><span>Pre-filters by category, time &amp; haversine distance, then scores photos + text via Gemini.</span></li>
+          <li><strong>2. Verifier Agent</strong><span>Generates 3 private-clue questions without leaking found item secrets.</span></li>
+          <li><strong>3. Judge Agent</strong><span>Evaluates claimant answers via function calling &amp; returns confidence + verdict.</span></li>
+          <li><strong>4. Notifier Agent</strong><span>Sends owner &amp; finder notifications with a safe handoff code.</span></li>
+          <li><strong>5. Recovery</strong><span>Tracks lifecycle from open &rarr; matched &rarr; verifying &rarr; verified &rarr; recovered.</span></li>
+        </ol>
+      </section>
+
+      <div class="stats-grid" aria-label="Platform metrics">
+        <article class="stat-card card">
+          <span class="stat-label">Reported Items</span>
+          <strong id="stat-items" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card card">
+          <span class="stat-label">Active Matches</span>
+          <strong id="stat-matches" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card card">
+          <span class="stat-label">Notifications</span>
+          <strong id="stat-notifications" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card card">
+          <span class="stat-label">Recovered Items</span>
+          <strong id="stat-recovered" class="stat-value">0</strong>
+        </article>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="card" aria-labelledby="matches-heading">
+          <div class="section-head">
+            <h2 id="matches-heading">Candidate Matches &amp; Verification</h2>
+            <button id="refresh-btn" type="button" class="btn btn-outline btn-sm">Refresh</button>
+          </div>
+          <div id="matches-list" class="stack-list">
+            <p class="empty-state">No matches yet. Report both a lost and found item or click "Load Demo Data".</p>
+          </div>
+        </section>
+
+        <aside class="side-column">
+          <section class="card" aria-labelledby="notifications-heading">
+            <h2 id="notifications-heading">Notifications</h2>
+            <div id="notifications-list" class="stack-list" aria-live="polite">
+              <p class="empty-state">No notifications yet. Verified matches trigger owner &amp; finder alerts.</p>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="timeline-heading">
+            <h2 id="timeline-heading">Agent Activity Timeline</h2>
+            <ol id="timeline-list" class="timeline-list" aria-live="polite">
+              <li class="empty-state">Waiting for agent activity...</li>
+            </ol>
+          </section>
+        </aside>
+      </div>
+
+      <section class="card items-board" aria-labelledby="items-heading">
+        <div class="section-head">
+          <h2 id="items-heading">Reported Items Registry</h2>
+          <span class="hint-text">Found item descriptions are protected until ownership is verified.</span>
+        </div>
+        <div id="items-list" class="items-grid">
+          <p class="empty-state">No items reported yet.</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- Report Lost Tab -->
+    <section id="panel-lost" role="tabpanel" aria-labelledby="tab-lost" class="tab-panel hidden">
+      <section class="card form-card" aria-labelledby="lost-form-heading">
+        <h2 id="lost-form-heading">Report a Lost Item</h2>
+        <p class="hint-text">Submitting automatically triggers the Matcher agent against found items.</p>
+        <form id="lost-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="lost-title">Item Title *</label>
+              <input id="lost-title" name="title" type="text" required minlength="2" maxlength="120" placeholder="e.g., Navy Canvas Laptop Backpack" />
+            </div>
+            <div class="form-field">
+              <label for="lost-category">Category *</label>
+              <select id="lost-category" name="category" required>
+                <option value="electronics">Electronics</option>
+                <option value="wallet_keys">Wallet &amp; Keys</option>
+                <option value="bag_luggage">Bag &amp; Luggage</option>
+                <option value="jewelry_watch">Jewelry &amp; Watch</option>
+                <option value="documents">Documents</option>
+                <option value="clothing">Clothing</option>
+                <option value="accessories">Accessories</option>
+                <option value="pets">Pets</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-field full-width">
+              <label for="lost-description">Detailed Description *</label>
+              <textarea id="lost-description" name="description" rows="3" required minlength="5" maxlength="1200" placeholder="Color, brand, distinguishing marks, and contents..."></textarea>
+            </div>
+            <div class="form-field">
+              <label for="lost-occurred">Date &amp; Time Lost *</label>
+              <input id="lost-occurred" name="occurred_at" type="datetime-local" required />
+            </div>
+            <div class="form-field">
+              <label for="lost-location">Location Lost *</label>
+              <input id="lost-location" name="location_text" type="text" required minlength="2" maxlength="200" placeholder="e.g., Central Metro Gate B" />
+            </div>
+            <div class="form-field">
+              <label for="lost-lat">Latitude (optional)</label>
+              <input id="lost-lat" name="latitude" type="number" step="any" min="-90" max="90" placeholder="12.9716" />
+            </div>
+            <div class="form-field">
+              <label for="lost-lng">Longitude (optional)</label>
+              <input id="lost-lng" name="longitude" type="number" step="any" min="-180" max="180" placeholder="77.5946" />
+            </div>
+            <div class="form-field">
+              <label for="lost-name">Your Name *</label>
+              <input id="lost-name" name="reporter_name" type="text" required maxlength="80" value="Maya Nair" />
+            </div>
+            <div class="form-field">
+              <label for="lost-contact">Contact Email / Phone *</label>
+              <input id="lost-contact" name="reporter_contact" type="text" required maxlength="120" value="maya@example.com" />
+            </div>
+            <div class="form-field full-width">
+              <label for="lost-photo">Photo (JPEG, PNG, WEBP &mdash; max 2 MB)</label>
+              <input id="lost-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit Lost Report &amp; Run Matcher</button>
+          </div>
+        </form>
+      </section>
+    </section>
+
+    <!-- Report Found Tab -->
+    <section id="panel-found" role="tabpanel" aria-labelledby="tab-found" class="tab-panel hidden">
+      <section class="card form-card" aria-labelledby="found-form-heading">
+        <h2 id="found-form-heading">Report a Found Item</h2>
+        <p class="hint-text">Private details are kept strictly hidden from claimants and used only by the Verifier and Judge agents.</p>
+        <form id="found-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="found-title">Item Title *</label>
+              <input id="found-title" name="title" type="text" required minlength="2" maxlength="120" placeholder="e.g., Dark Blue Backpack Found at Metro" />
+            </div>
+            <div class="form-field">
+              <label for="found-category">Category *</label>
+              <select id="found-category" name="category" required>
+                <option value="electronics">Electronics</option>
+                <option value="wallet_keys">Wallet &amp; Keys</option>
+                <option value="bag_luggage">Bag &amp; Luggage</option>
+                <option value="jewelry_watch">Jewelry &amp; Watch</option>
+                <option value="documents">Documents</option>
+                <option value="clothing">Clothing</option>
+                <option value="accessories">Accessories</option>
+                <option value="pets">Pets</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-field full-width">
+              <label for="found-description">General Appearance Description *</label>
+              <textarea id="found-description" name="description" rows="3" required minlength="5" maxlength="1200" placeholder="Outer appearance, color, and where it was discovered..."></textarea>
+            </div>
+            <div class="form-field full-width">
+              <label for="found-private">Private Verification Clues (Hidden from Public)</label>
+              <textarea id="found-private" name="private_details" rows="2" maxlength="800" placeholder="Hidden marks, inside contents, stickers, partial serial digits..."></textarea>
+            </div>
+            <div class="form-field">
+              <label for="found-occurred">Date &amp; Time Found *</label>
+              <input id="found-occurred" name="occurred_at" type="datetime-local" required />
+            </div>
+            <div class="form-field">
+              <label for="found-location">Location Found *</label>
+              <input id="found-location" name="location_text" type="text" required minlength="2" maxlength="200" placeholder="e.g., Central Metro North Escalator" />
+            </div>
+            <div class="form-field">
+              <label for="found-lat">Latitude (optional)</label>
+              <input id="found-lat" name="latitude" type="number" step="any" min="-90" max="90" placeholder="12.9722" />
+            </div>
+            <div class="form-field">
+              <label for="found-lng">Longitude (optional)</label>
+              <input id="found-lng" name="longitude" type="number" step="any" min="-180" max="180" placeholder="77.5951" />
+            </div>
+            <div class="form-field">
+              <label for="found-name">Finder Name *</label>
+              <input id="found-name" name="reporter_name" type="text" required maxlength="80" value="Rohan Kapoor" />
+            </div>
+            <div class="form-field">
+              <label for="found-contact">Contact Email / Phone *</label>
+              <input id="found-contact" name="reporter_contact" type="text" required maxlength="120" value="rohan@example.com" />
+            </div>
+            <div class="form-field full-width">
+              <label for="found-photo">Photo (JPEG, PNG, WEBP &mdash; max 2 MB)</label>
+              <input id="found-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit Found Report &amp; Run Matcher</button>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Lost &amp; Found Detective &bull; Powered by Google Gemini, FastAPI &amp; Cloud Run</span>
+      <a href="/healthz">System Health</a>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
