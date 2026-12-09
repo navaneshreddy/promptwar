@@ -33,7 +33,10 @@ class Settings(BaseModel):
 
     app_name: str = "Lost & Found Detective"
     gemini_api_key: str = Field(default_factory=lambda: os.getenv("GEMINI_API_KEY", "").strip())
-    gemini_model: str = Field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash")
+    gemini_model: str = Field(
+        default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+        or "gemini-3.5-flash-lite"
+    )
     google_cloud_project: str | None = Field(
         default_factory=lambda: os.getenv("GOOGLE_CLOUD_PROJECT", "").strip() or None
     )
@@ -58,8 +61,8 @@ class Settings(BaseModel):
     prefilter_max_candidates: int = 5
     ai_rate_limit_max: int = 30
     ai_rate_limit_window_sec: int = 60
-    gemini_timeout_sec: float = 15.0
-    gemini_max_retries: int = 2
+    gemini_timeout_sec: float = 20.0
+    gemini_max_retries: int = 1
 
 
 @lru_cache(maxsize=1)

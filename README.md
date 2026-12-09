@@ -18,7 +18,7 @@ Traditional lost-and-found boards rely on manual keyword searches, expose sensit
 1. **Report Lost / Report Found**: Users submit item title, category, description, optional private clues (for found items), date/time, location text + optional coordinates, and a photo (validated, EXIF-stripped, resized).
 2. **Hybrid Matching Engine**:
    - **Stage 1 (Cheap Pre-filter)**: Filters opposite-type open items by category, 30-day time window, and haversine distance (<= 50 km), capping shortlisted candidates.
-   - **Stage 2 (Gemini Multimodal Scoring + Cache)**: Scores shortlisted candidates (photo + text) via `gemini-2.5-flash` structured JSON output (`score`, `reasons`, `matching_attributes`, `mismatches`) and caches pair scores so the same pair is never evaluated twice. Includes a deterministic similarity fallback if Gemini is unavailable.
+   - **Stage 2 (Gemini Multimodal Scoring + Cache)**: Scores shortlisted candidates (photo + text) via `gemini-3.5-flash-lite` structured JSON output (`score`, `reasons`, `matching_attributes`, `mismatches`) and caches pair scores so the same pair is never evaluated twice. Includes a deterministic similarity fallback if Gemini is unavailable.
 3. **Autonomous Agentic Workflow**:
    - **Matcher Agent**: Automatically runs on every new report and logs candidate ranking.
    - **Verifier Agent**: Generates 3 ownership-verification questions from private found-item details without ever leaking answers or secret descriptions.
@@ -48,7 +48,7 @@ flowchart LR
 
 | Google Service | Purpose in Lost & Found Detective |
 | --- | --- |
-| **Google Gemini API (`google-genai`, `gemini-2.5-flash`)** | Multimodal photo + text match scoring (structured JSON), zero-leakage verification question generation, and function-calling Judge verdict evaluation. |
+| **Google Gemini API (`google-genai`, `gemini-3.5-flash-lite`)** | Multimodal photo + text match scoring (structured JSON), zero-leakage verification question generation, and function-calling Judge verdict evaluation. |
 | **Google Cloud Run** | Serverless, auto-scaling container hosting (`python:3.12-slim`, non-root, `$PORT`, `--allow-unauthenticated`). |
 | **Google Cloud Firestore** | Persistent NoSQL storage for items, matches, notifications, agent timeline, and cached AI pair scores (with automatic in-memory fallback for local/offline resilience). |
 | **Google Cloud Secret Manager** | Securely injects `GEMINI_API_KEY` into Cloud Run at runtime without storing secrets in code or images. |

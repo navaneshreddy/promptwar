@@ -116,6 +116,9 @@ class GeminiAgentClient:
             except Exception as exc:
                 last_exc = exc
                 logger.warning("Gemini error on attempt %d: %s", attempt + 1, exc)
+                msg = str(exc)
+                if "404" in msg or "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                    break
             if attempt < self.settings.gemini_max_retries:
                 time.sleep(0.5 * (2**attempt))
         if last_exc:
